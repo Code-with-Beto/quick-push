@@ -10,6 +10,7 @@ import SwiftUI
 struct KeyValueInputView: View {
     @Binding var data: [String: String]
     @State private var editingKeys: [String: String] = [:] // Temporary key storage
+    @FocusState private var focusedKey: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -40,6 +41,13 @@ struct KeyValueInputView: View {
                     .frame(width: 120)
                     .onSubmit {
                         finalizeKeyEdit(oldKey: key)
+                    }
+                    .focused($focusedKey, equals: key)
+                    .onChange(of: focusedKey) { oldKey, newKey in
+                        // Tab, clicking another field, or clicking outside the
+                        // row moves focus without triggering onSubmit.
+                        guard let oldKey, oldKey != newKey else { return }
+                        finalizeKeyEdit(oldKey: oldKey)
                     }
 
                     Text(":")
